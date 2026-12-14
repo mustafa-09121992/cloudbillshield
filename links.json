@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "protocol": "nsdeploy-link/v1",
+  "networks": {
+    "cloudbillshield": {
+      "pricing_atlas": {
+        "manifest": "./peers/pricing-atlas/agent-manifest.json",
+        "network": "pricing_atlas",
+        "front_man": "pricing_librarian",
+        "consent_required": true,
+        "forward_sly_data": false
+      }
+    }
+  }
+}

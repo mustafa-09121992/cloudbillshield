@@ -1,0 +1,65 @@
+{
+  "brand": "CloudBillShield — Private Cloud & AI Cost Workbench",
+  "spec_profile": "worldwide-agentic-web-mvp-0.3",
+  "networks": [
+    {
+      "name": "cloudbillshield",
+      "front_man": "cloudbill_architect",
+      "hocon": "./cloudbillshield.network.json",
+      "description": "Privacy-first cloud & LLM token cost-architecture workbench. Keeps private workload telemetry in browser sly_data while querying PricingAtlas for cited public rates.",
+      "tags": [
+        "agentified-website",
+        "cloud-finops",
+        "privacy-first",
+        "sly-data",
+        "developer-tools"
+      ],
+      "sample_queries": [
+        "Calculate my monthly cloud and LLM bill and check if I exceed my budget.",
+        "Simulate 1x, 5x, and 10x traffic scale cliffs and highlight what breaks first.",
+        "Compare my current stack against Cloudflare R2 ($0 egress) + gpt-4o-mini.",
+        "Audit what data left my browser tab during the last PricingAtlas peer call.",
+        "Which database tier (Neon vs AWS RDS vs Turso) is cheapest for my storage?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "./peers/pricing-atlas",
+    "https://mustafa-09121992.github.io/cloudbillshield/peers/pricing-atlas"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only PricingAtlas in allowed_peers after explicit visitor consent. Never forwards sly_data."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cloudbillshield",
+    "front_man": "cloudbill_architect",
+    "available": false,
+    "reason": "Static browser-run bundle; executes locally in the visitor's browser with zero backend server."
+  },
+  "theme": {
+    "primary": "#38bdf8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cloudbillshield",
+        "front_man": "cloudbill_architect",
+        "aliases": [
+          "cloudbillshield",
+          "cloudbill_architect",
+          "estimate_anonymous_stack"
+        ],
+        "description": "Compute deterministic monthly cloud + LLM cost breakdowns and 1x/5x/10x scale cliffs."
+      }
+    ]
+  }
+}

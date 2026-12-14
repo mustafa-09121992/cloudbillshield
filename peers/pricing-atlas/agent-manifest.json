@@ -1,0 +1,56 @@
+{
+  "brand": "PricingAtlas — Open Public Cloud & LLM Rate Card",
+  "spec_profile": "worldwide-agentic-web-mvp-0.3",
+  "networks": [
+    {
+      "name": "pricing_atlas",
+      "front_man": "pricing_librarian",
+      "hocon": "./pricing_atlas.network.json",
+      "description": "Public read-only Open Agentic Website publishing cited 2026 cloud compute, egress, database, and LLM token rate schedules.",
+      "tags": [
+        "agentified-website",
+        "public-data",
+        "cloud-pricing",
+        "read-only-peer"
+      ],
+      "sample_queries": [
+        "List all LLM input and output token rates per 1M tokens.",
+        "Compare AWS CloudFront egress vs Cloudflare R2 egress rates.",
+        "Show serverless Postgres (Neon) vs AWS RDS vs Turso storage rates.",
+        "Return the complete cited rate schedule JSON."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Read-only public rate publisher; makes zero outbound peer calls."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "pricing_atlas",
+    "front_man": "pricing_librarian",
+    "available": false,
+    "reason": "Static read-only peer bundle."
+  },
+  "theme": {
+    "primary": "#10b981"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "pricing_atlas",
+        "front_man": "pricing_librarian",
+        "aliases": ["pricing_atlas", "pricing_librarian", "get_public_rates"],
+        "description": "Return cited public LLM, bandwidth egress, and database pricing schedules."
+      }
+    ]
+  }
+}

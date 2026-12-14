@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "protocol": "nsdeploy-link/v1",
+  "networks": {
+    "pricing_atlas": {}
+  }
+}

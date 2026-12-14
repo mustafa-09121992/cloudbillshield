@@ -1,0 +1,135 @@
+{
+  "metadata": {
+    "name": "cloudbillshield",
+    "version": "0.3.0",
+    "description": "Multi-agent browser network for private cloud & LLM cost architecture with sly_data non-egress enforcement.",
+    "tags": ["finops", "privacy", "sly-data", "agentic-web"]
+  },
+  "llm_config": {
+    "model_name": "gpt-4o-mini",
+    "temperature": 0
+  },
+  "max_steps": 8,
+  "link_labels": {
+    "pricing_atlas": "PricingAtlas Public Rate Card"
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "CloudBillShield",
+      "privacy_rule": "Never transmit private sly_data fields (serviceName, monthlyRequests, inputTokensPerReq, outputTokensPerReq, egressGb, dbStorageGb, monthlyBudgetCents) to any external peer."
+    }
+  },
+  "tools": [
+    {
+      "name": "cloudbill_architect",
+      "function": {
+        "description": "Front agent for CloudBillShield. Orchestrates private workload profiling, consented PricingAtlas rate lookups, deterministic integer-cent cost calculations, and sly_data privacy audits.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "User question about cloud/LLM costs, traffic cliffs, stack comparisons, or privacy audit."
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the CloudBillShield architect. Use workload_profiler to read private sly_data locally, request PricingAtlas rates via pricing_atlas only after user consent (with sly_data stripped), delegate all arithmetic to cost_calculator site actions, and verify non-egress with egress_auditor.",
+      "tools": [
+        "workload_profiler",
+        "cost_calculator",
+        "egress_auditor",
+        "pricing_atlas"
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": false
+        }
+      }
+    },
+    {
+      "name": "workload_profiler",
+      "function": {
+        "description": "Reads and validates the visitor's private workload parameters from the browser sly_data vault.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      },
+      "instructions": "Read private workload fields strictly from local sly_data via website_read_private_workload.",
+      "tools": ["website_read_private_workload"]
+    },
+    {
+      "name": "cost_calculator",
+      "function": {
+        "description": "Runs deterministic integer-cent monthly billing, 1x/5x/10x traffic cliff simulations, and provider stack comparisons.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["monthly", "cliffs", "compare"]
+            }
+          },
+          "required": ["mode"]
+        }
+      },
+      "instructions": "Never perform mental arithmetic. Always call website_compute_monthly_bill, website_simulate_scale_cliffs, or website_compare_stacks.",
+      "tools": [
+        "website_compute_monthly_bill",
+        "website_simulate_scale_cliffs",
+        "website_compare_stacks"
+      ]
+    },
+    {
+      "name": "egress_auditor",
+      "function": {
+        "description": "Returns the live sly_data non-egress audit trail proving no private workload fields left the browser tab.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      },
+      "instructions": "Inspect website_get_privacy_audit_log and report exact outbound payloads and blocked fields.",
+      "tools": ["website_get_privacy_audit_log"]
+    },
+    {
+      "name": "website_read_private_workload",
+      "function": {
+        "description": "Page-local action reading validated workload fields from the in-browser sly_data vault.",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    },
+    {
+      "name": "website_compute_monthly_bill",
+      "function": {
+        "description": "Page-local deterministic integer-cent monthly bill calculator.",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    },
+    {
+      "name": "website_simulate_scale_cliffs",
+      "function": {
+        "description": "Page-local deterministic 1x, 5x, and 10x traffic scale cliff simulator.",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    },
+    {
+      "name": "website_compare_stacks",
+      "function": {
+        "description": "Page-local deterministic comparison of current stack vs optimized low-egress/efficient-LLM stack.",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    },
+    {
+      "name": "website_get_privacy_audit_log",
+      "function": {
+        "description": "Page-local action returning all sly_data egress-guard audit records.",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CloudBillShield × PricingAtlas — Open Agentic Web Workbench</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>CloudBill<span>Shield</span> × PricingAtlas</h1>
+      <p>Open Agentic Web (MVP Profile 0.3) · 100% In-Browser · Zero Backend Server</p>
+    </div>
+    <div class="top-actions">
+      <span id="peer-status-badge" class="badge warn">Peer: Consent Pending</span>
+      <span id="llm-mode-badge" class="badge">LLM: Zero-Key Offline</span>
+      <button id="open-byok-btn" class="btn" type="button">LLM Settings (BYOK)</button>
+      <a class="btn" href="./peers/pricing-atlas/index.html" target="_blank" rel="noopener">Open PricingAtlas Peer ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Private sly_data Workload Vault -->
+    <section class="card" aria-label="Private Workload Vault">
+      <h2>
+        Private Workload Vault
+        <span class="pill-lock">sly_data · tab-only</span>
+      </h2>
+      <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;">
+        Stays strictly inside your browser tab (<code>allow.to_downstream.sly_data: false</code>). Never sent to PricingAtlas or any server.
+      </p>
+
+      <div class="field">
+        <label for="service-name">Internal Service Name (Private)</label>
+        <input id="service-name" type="text" value="checkout-ai-prod" />
+      </div>
+
+      <div class="field">
+        <label for="monthly-reqs">Monthly Requests <strong id="lbl-reqs">500,000</strong></label>
+        <input id="monthly-reqs" type="range" min="10000" max="5000000" step="10000" value="500000" />
+      </div>
+
+      <div class="field">
+        <label for="in-tokens">Avg Input Tokens / Req <strong id="lbl-in">1,200</strong></label>
+        <input id="in-tokens" type="range" min="100" max="8000" step="100" value="1200" />
+      </div>
+
+      <div class="field">
+        <label for="out-tokens">Avg Output Tokens / Req <strong id="lbl-out">400</strong></label>
+        <input id="out-tokens" type="range" min="50" max="4000" step="50" value="400" />
+      </div>
+
+      <div class="field">
+        <label for="egress-gb">Monthly Egress (GB) <strong id="lbl-egress">800 GB</strong></label>
+        <input id="egress-gb" type="range" min="0" max="10000" step="50" value="800" />
+      </div>
+
+      <div class="field">
+        <label for="db-gb">Database Storage (GB) <strong id="lbl-db">120 GB</strong></label>
+        <input id="db-gb" type="range" min="5" max="2000" step="5" value="120" />
+      </div>
+
+      <div class="field">
+        <label for="budget-usd">Monthly Budget Ceiling (USD)</label>
+        <input id="budget-usd" type="number" min="50" max="1000000" step="50" value="5000" />
+      </div>
+
+      <div class="field">
+        <label for="llm-provider">LLM Provider</label>
+        <select id="llm-provider">
+          <option value="claude-sonnet">Anthropic Claude Sonnet ($3 / $15 per 1M)</option>
+          <option value="gpt-4.1">OpenAI GPT-4.1 ($2 / $8 per 1M)</option>
+          <option value="gpt-4o-mini">OpenAI GPT-4o-mini ($0.15 / $0.60 per 1M)</option>
+          <option value="local-ollama">Self-Hosted Ollama ($45/mo fixed)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="egress-provider">Bandwidth Egress Provider</label>
+        <select id="egress-provider">
+          <option value="aws-ec2">AWS EC2 / NAT ($0.09/GB after 100GB)</option>
+          <option value="fly-io">Fly.io ($0.02/GB after 100GB)</option>
+          <option value="cloudflare-r2">Cloudflare R2 + Workers ($5/mo, $0 egress)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="db-provider">Database Provider</label>
+        <select id="db-provider">
+          <option value="aws-rds">AWS RDS Postgres ($54/mo + $0.12/GB)</option>
+          <option value="neon">Neon Serverless Postgres ($19/mo + $0.35/GB)</option>
+          <option value="turso">Turso Edge SQLite ($9/mo + $0.25/GB)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Right Column: KPIs, Traffic Cliff Chart, Agent Chat, Privacy Audit -->
+    <div class="right-col">
+      <section class="kpis" aria-label="Monthly Cost KPIs">
+        <div class="kpi">
+          <div class="label">1× Monthly Bill</div>
+          <div id="kpi-total" class="val">$0.00</div>
+          <div id="kpi-budget-status" class="sub">Checking…</div>
+        </div>
+        <div class="kpi">
+          <div class="label">LLM Tokens</div>
+          <div id="kpi-llm" class="val">$0.00</div>
+          <div id="kpi-llm-lbl" class="sub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Egress + DB</div>
+          <div id="kpi-infra" class="val">$0.00</div>
+          <div id="kpi-driver" class="sub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Optimized Savings</div>
+          <div id="kpi-savings" class="val ok">$0.00</div>
+          <div id="kpi-savings-pct" class="sub">vs GPT-4o-mini + R2 + Turso</div>
+        </div>
+      </section>
+
+      <section class="card chart-box">
+        <h2>
+          Deterministic 1× / 5× / 10× Traffic Cliff Projection
+          <span class="pill-lock">integer-cent math</span>
+        </h2>
+        <div id="cliff-chart"></div>
+      </section>
+
+      <section class="card">
+        <h2>
+          CloudBillShield Multi-Agent Orchestrator
+          <span class="pill-lock">max_steps: 8</span>
+        </h2>
+        <div class="chips" id="sample-chips">
+          <button class="chip" type="button" data-q="Calculate my monthly cloud and LLM bill and check if I exceed my budget.">Calculate Monthly Bill</button>
+          <button class="chip" type="button" data-q="Simulate 1x, 5x, and 10x traffic scale cliffs and highlight what breaks first.">Simulate 1× / 5× / 10× Cliffs</button>
+          <button class="chip" type="button" data-q="Compare my current stack against Cloudflare R2 ($0 egress) + gpt-4o-mini.">Compare Optimized Stack</button>
+          <button class="chip" type="button" data-q="Audit what data left my browser tab during the last PricingAtlas peer call.">Run sly_data Privacy Audit</button>
+        </div>
+        <div id="chat-log" class="chat-log">
+          <div class="msg agent">
+            <div class="meta">cloudbill_architect · ready</div>
+            Ask me to calculate your monthly bill, simulate 1×/5×/10× traffic cliffs, compare stacks, or audit your browser's sly_data privacy boundary.
+          </div>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" placeholder="Ask CloudBillShield (e.g., 'Simulate 10x traffic cliffs')…" required />
+          <button class="btn primary" type="submit">Run Agent</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>
+          Live Privacy &amp; Trust Audit Inspector
+          <span class="pill-lock">sly-egress-guard.js</span>
+        </h2>
+        <div id="audit-log" class="audit-list">
+          <div class="audit-item">No outbound peer calls yet. Run an agent query to inspect the live consent &amp; sly_data non-egress log.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Spec Artifacts:</span>
+    <a href="./agent-manifest.json" target="_blank">agent-manifest.json</a>
+    <a href="./.well-known/agent-manifest.json" target="_blank">.well-known/agent-manifest.json</a>
+    <a href="./cloudbillshield.network.json" target="_blank">cloudbillshield.network.json</a>
+    <a href="./links.json" target="_blank">links.json</a>
+    <a href="./peers/pricing-atlas/agent-manifest.json" target="_blank">PricingAtlas Peer Manifest</a>
+  </footer>
+
+  <!-- Explicit Peer Consent Modal -->
+  <div id="consent-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <div class="modal">
+      <h3 id="consent-title">Peer Connection Consent Required</h3>
+      <p style="font-size:13px;color:#cbd5e1;margin:0 0 10px;">
+        <strong>CloudBillShield</strong> wants to fetch public rate schedules from the federated Open Agentic Web peer
+        <strong>PricingAtlas</strong> (<code>peer_policy: closed</code>).
+      </p>
+      <p style="font-size:12px;color:#34d399;margin:0 0 8px;">
+        ✓ <code>allow.to_downstream.sly_data = false</code> — Your private service name, traffic, token counts, and budget will be stripped and kept in this tab.
+      </p>
+      <pre id="consent-payload">{ "categories": ["llm", "egress", "database"] }</pre>
+      <div class="modal-actions">
+        <button id="consent-decline" class="btn danger" type="button">Decline (Use Offline Fallback)</button>
+        <button id="consent-approve" class="btn primary" type="button">Approve PricingAtlas Peer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visitor BYOK LLM Configuration Modal -->
+  <div id="byok-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="byok-title">
+    <div class="modal">
+      <h3 id="byok-title">Pluggable Inference Settings (Visitor BYOK)</h3>
+      <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;">
+        Runs in Zero-Key Deterministic Offline Mode by default. Optionally connect your own Mozilla Otari, OpenAI-compatible, or local Ollama endpoint — your key stays in browser memory only.
+      </p>
+      <div class="field">
+        <label for="byok-mode">Inference Mode</label>
+        <select id="byok-mode">
+          <option value="offline">Zero-Key Deterministic Offline Mode (Recommended)</option>
+          <option value="byok">Visitor BYOK LLM (Otari / OpenAI / Ollama)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="byok-url">Router Base URL</label>
+        <input id="byok-url" type="text" value="https://api.otari.ai/api/v1" />
+      </div>
+      <div class="field">
+        <label for="byok-model">Model Name</label>
+        <input id="byok-model" type="text" value="gpt-4o-mini" />
+      </div>
+      <div class="field">
+        <label for="byok-key">API Key (Tab Memory Only — Optional for Ollama)</label>
+        <input id="byok-key" type="password" placeholder="sk-… or Otari key" />
+      </div>
+      <div class="modal-actions">
+        <button id="byok-close" class="btn" type="button">Cancel</button>
+        <button id="byok-save" class="btn primary" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./script.js"></script>
+</body>
+</html>

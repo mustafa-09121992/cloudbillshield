@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "name": "pricing_atlas",
+    "version": "0.3.0",
+    "description": "Federated read-only public rate-card publisher for LLM tokens, cloud egress, and managed databases.",
+    "tags": ["public-rates", "finops", "peer"]
+  },
+  "llm_config": {
+    "model_name": "gpt-4o-mini",
+    "temperature": 0
+  },
+  "max_steps": 4,
+  "link_labels": {},
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "PricingAtlas"
+    }
+  },
+  "tools": [
+    {
+      "name": "pricing_librarian",
+      "function": {
+        "description": "Returns verified, cited public provider pricing schedules for LLM inference, bandwidth egress, and databases.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": { "type": "string", "enum": ["llm", "egress", "database"] }
+            }
+          }
+        }
+      },
+      "instructions": "Return only public cited pricing schedules from rates.json. Never accept or store private caller workloads.",
+      "tools": ["website_get_public_rates"]
+    },
+    {
+      "name": "website_get_public_rates",
+      "function": {
+        "description": "Read-only action returning public rate schedules from rates.json.",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    }
+  ]
+}

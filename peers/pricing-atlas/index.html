@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PricingAtlas — Open Public Cloud &amp; LLM Rate Card Peer</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; padding: 32px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 24px; color: #10b981; }
+    p { color: #8b949e; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 18px; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #21262d; }
+    th { color: #8b949e; font-size: 12px; text-transform: uppercase; }
+    code { background: #0d1117; padding: 2px 6px; border-radius: 4px; color: #38bdf8; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PricingAtlas — Federated Open Agentic Web Peer</h1>
+    <p>Read-only public cloud &amp; LLM pricing publisher (<code>MVP Profile 0.3</code>). Accepts zero private caller data.</p>
+    <p>
+      Artifacts:
+      <a href="./agent-manifest.json">agent-manifest.json</a> ·
+      <a href="./pricing_atlas.network.json">pricing_atlas.network.json</a> ·
+      <a href="./rates.json">rates.json</a> ·
+      <a href="../../index.html">← Back to CloudBillShield Hub</a>
+    </p>
+    <div id="rates-root" class="card">Loading public rate schedules…</div>
+  </div>
+  <script type="module">
+    const root = document.getElementById("rates-root");
+    try {
+      const r = await fetch("./rates.json");
+      const data = await r.json();
+      const fmt = (c) => `$${(c / 100).toFixed(2)}`;
+      root.innerHTML = `
+        <h3>LLM Inference Rates (per 1M tokens)</h3>
+        <table><tr><th>Model</th><th>Input</th><th>Output</th><th>Citation</th></tr>
+          ${Object.values(data.llm).map(m => `<tr><td>${m.label}</td><td>${fmt(m.input_cents_per_1m)}</td><td>${fmt(m.output_cents_per_1m)}</td><td>${m.citation}</td></tr>`).join("")}
+        </table>
+        <h3 style="margin-top:20px">Bandwidth Egress Rates</h3>
+        <table><tr><th>Provider</th><th>Free Tier</th><th>Rate / GB</th><th>Citation</th></tr>
+          ${Object.values(data.egress).map(e => `<tr><td>${e.label}</td><td>${e.free_gb} GB</td><td>${fmt(e.cents_per_gb)}</td><td>${e.citation}</td></tr>`).join("")}
+        </table>
+        <h3 style="margin-top:20px">Managed Database Rates</h3>
+        <table><tr><th>Database</th><th>Base / mo</th><th>Storage / GB</th><th>Citation</th></tr>
+          ${Object.values(data.database).map(d => `<tr><td>${d.label}</td><td>${fmt(d.fixed_monthly_cents)}</td><td>${fmt(d.cents_per_gb)}</td><td>${d.citation}</td></tr>`).join("")}
+        </table>
+      `;
+    } catch (e) {
+      root.textContent = "Failed to load rates.json: " + e;
+    }
+  </script>
+</body>
+</html>

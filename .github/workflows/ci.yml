@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Hub & Peer MVP Profile 0.3 Conformance
+        run: |
+          python3 tools/oaw_validate.py .
+          python3 tools/oaw_validate.py peers/pricing-atlas
+      - name: Run Automated Conformance Tests
+        run: python3 -m unittest discover -s tests -v

@@ -1,0 +1,73 @@
+{
+  "schema_version": "2026.12",
+  "publisher": "PricingAtlas (Open Agentic Web Peer)",
+  "currency": "USD",
+  "llm": {
+    "claude-sonnet": {
+      "label": "Anthropic Claude Sonnet",
+      "input_cents_per_1m": 300,
+      "output_cents_per_1m": 1500,
+      "citation": "Anthropic public API list pricing ($3.00 / $15.00 per 1M tokens)"
+    },
+    "gpt-4.1": {
+      "label": "OpenAI GPT-4.1",
+      "input_cents_per_1m": 200,
+      "output_cents_per_1m": 800,
+      "citation": "OpenAI public API list pricing ($2.00 / $8.00 per 1M tokens)"
+    },
+    "gpt-4o-mini": {
+      "label": "OpenAI GPT-4o-mini",
+      "input_cents_per_1m": 15,
+      "output_cents_per_1m": 60,
+      "citation": "OpenAI public API list pricing ($0.15 / $0.60 per 1M tokens)"
+    },
+    "local-ollama": {
+      "label": "Self-Hosted Ollama / Open-Weight",
+      "input_cents_per_1m": 0,
+      "output_cents_per_1m": 0,
+      "fixed_monthly_cents": 4500,
+      "citation": "Single GPU/CPU VPS baseline ($45/mo fixed, $0 marginal token fee)"
+    }
+  },
+  "egress": {
+    "aws-ec2": {
+      "label": "AWS EC2 / NAT Internet Egress",
+      "free_gb": 100,
+      "cents_per_gb": 9,
+      "citation": "AWS Data Transfer Out to Internet ($0.09/GB after 100 GB free tier)"
+    },
+    "fly-io": {
+      "label": "Fly.io North America/EU Egress",
+      "free_gb": 100,
+      "cents_per_gb": 2,
+      "citation": "Fly.io outbound bandwidth ($0.02/GB NA/EU)"
+    },
+    "cloudflare-r2": {
+      "label": "Cloudflare R2 + Workers",
+      "free_gb": 0,
+      "cents_per_gb": 0,
+      "fixed_monthly_cents": 500,
+      "citation": "Cloudflare Workers Paid ($5/mo base, $0.00/GB R2 egress)"
+    }
+  },
+  "database": {
+    "aws-rds": {
+      "label": "AWS RDS Postgres (db.t4g.medium)",
+      "fixed_monthly_cents": 5400,
+      "cents_per_gb": 12,
+      "citation": "AWS RDS On-Demand + gp3 storage ($54/mo + $0.12/GB)"
+    },
+    "neon": {
+      "label": "Neon Serverless Postgres",
+      "fixed_monthly_cents": 1900,
+      "cents_per_gb": 35,
+      "citation": "Neon Launch plan ($19/mo base + $0.35/GB)"
+    },
+    "turso": {
+      "label": "Turso / libSQL Edge SQLite",
+      "fixed_monthly_cents": 900,
+      "cents_per_gb": 25,
+      "citation": "Turso Scaler starter ($9/mo base + $0.25/GB)"
+    }
+  }
+}
